@@ -17,7 +17,7 @@ const originFn = (origin: string | undefined, callback: (err: Error | null, allo
 export const corsConfig = cors({
   origin: originFn,
   credentials: false,
-  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With'],
   preflightContinue: false,
   optionsSuccessStatus: 204,
