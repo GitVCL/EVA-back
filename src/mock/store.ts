@@ -52,9 +52,9 @@ function seedClasses(): ClassEntity[] {
   return [
     {
       id: 1,
-      name: 'Desenho Realista',
+      name: 'Atendimento Padrão',
       description:
-        'Aprenda técnicas de sombreamento, luz e sombra para criar retratos e objetos com aparência realista. Lápis grafite, carvão e esfuminho.',
+        'Atendimento padrão com duração de 90 minutos.',
       level: 'Iniciante',
       durationMinutes: 90,
       maxCapacity: 6,
@@ -65,9 +65,9 @@ function seedClasses(): ClassEntity[] {
     },
     {
       id: 2,
-      name: 'Mangá & Anime',
+      name: 'Atendimento Completo',
       description:
-        'Desenhe personagens no estilo japonês: proporções, expressões, olhar animado, poses dinâmicas e cenários. Do esboço ao acabamento com nanquim/marcador.',
+        'Atendimento completo com duração estendida e serviços adicionais.',
       level: 'Intermediário',
       durationMinutes: 90,
       maxCapacity: 8,
@@ -78,9 +78,9 @@ function seedClasses(): ClassEntity[] {
     },
     {
       id: 3,
-      name: 'Aquarela para Iniciantes',
+      name: 'Atendimento Estendido',
       description:
-        'Mistura de cores, molhagem do papel, degradê, lavagens e texturas com tinta aquarela. Pintura de paisagens e natureza morta.',
+        'Sessão estendida de 120 minutos para demandas maiores.',
       level: 'Iniciante',
       durationMinutes: 120,
       maxCapacity: 5,
@@ -91,9 +91,9 @@ function seedClasses(): ClassEntity[] {
     },
     {
       id: 4,
-      name: 'Figura Humana',
+      name: 'Atendimento Avançado',
       description:
-        'Estudo de gesto, proporção áurea, anatomia básica (esqueleto e músculos) e movimento. Aulas com modelo vivo (foto referência).',
+        'Atendimento avançado para demandas mais complexas.',
       level: 'Avançado',
       durationMinutes: 120,
       maxCapacity: 6,
@@ -104,9 +104,9 @@ function seedClasses(): ClassEntity[] {
     },
     {
       id: 5,
-      name: 'Letterings & Tipografia',
+      name: 'Serviço Extra',
       description:
-        'Criação de composições manuais com letras, brush pen, efeitos 3D e dourados. Ideal para quem quer produzir artes para redes sociais.',
+        'Serviço complementar sob demanda.',
       level: 'Iniciante',
       durationMinutes: 90,
       maxCapacity: 8,
@@ -174,7 +174,7 @@ function seedStudents(): StudentEntity[] {
 
 function seedAppointments(schedules: ScheduleEntity[]): AppointmentEntity[] {
   return [
-    { id: 1, scheduleId: schedules[0]?.id ?? 1, studentId: 1, classId: 1, status: 'confirmed', notes: 'Primeira aula', createdAt: new Date() },
+    { id: 1, scheduleId: schedules[0]?.id ?? 1, studentId: 1, classId: 1, status: 'confirmed', notes: 'Primeiro agendamento', createdAt: new Date() },
     { id: 2, scheduleId: schedules[1]?.id ?? 2, studentId: 2, classId: 2, status: 'confirmed', notes: null, createdAt: new Date() },
     { id: 3, scheduleId: schedules[2]?.id ?? 3, studentId: 3, classId: 3, status: 'attended', notes: 'Bom desempenho', createdAt: new Date() },
     { id: 4, scheduleId: schedules[3]?.id ?? 4, studentId: 1, classId: 4, status: 'missed', notes: 'Não avisou', createdAt: new Date() },

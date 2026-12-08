@@ -1,14 +1,14 @@
 import { prisma } from '../src/config/prisma';
 
 async function seed() {
-  console.log('🌱 [BACKEND] Iniciando seed (aulas exemplo)...');
+  console.log('🌱 [BACKEND] Iniciando seed (serviços exemplo)...');
 
   const c1 = await prisma.class.upsert({
     where: { id: 1 },
     update: {},
     create: {
-      name: 'Desenho Realista',
-      description: 'Aprenda técnicas de sombreamento, luz e sombra para criar retratos e objetos com aparência realista. Lápis grafite, carvão e esfuminho.',
+      name: 'Atendimento Padrão',
+      description: 'Atendimento padrão com duração de 90 minutos.',
       level: 'Iniciante',
       durationMinutes: 90,
       maxCapacity: 6,
@@ -20,8 +20,8 @@ async function seed() {
     where: { id: 2 },
     update: {},
     create: {
-      name: 'Mangá & Anime',
-      description: 'Desenhe personagens no estilo japonês: proporções, expressões, olhar animado, poses dinâmicas e cenários. Do esboço ao acabamento com nanquim/marcador.',
+      name: 'Atendimento Completo',
+      description: 'Atendimento completo com duração estendida e serviços adicionais.',
       level: 'Intermediário',
       durationMinutes: 90,
       maxCapacity: 8,
@@ -33,8 +33,8 @@ async function seed() {
     where: { id: 3 },
     update: {},
     create: {
-      name: 'Aquarela para Iniciantes',
-      description: 'Mistura de cores, molhagem do papel, degradê, lavagens e texturas com tinta aquarela. Pintura de paisagens e natureza morta.',
+      name: 'Atendimento Estendido',
+      description: 'Sessão estendida de 120 minutos para demandas maiores.',
       level: 'Iniciante',
       durationMinutes: 120,
       maxCapacity: 5,
@@ -46,8 +46,8 @@ async function seed() {
     where: { id: 4 },
     update: {},
     create: {
-      name: 'Figura Humana',
-      description: 'Estudo de gesto, proporção áurea, anatomia básica (esqueleto e músculos) e movimento.',
+      name: 'Atendimento Avançado',
+      description: 'Atendimento avançado para demandas mais complexas.',
       level: 'Avançado',
       durationMinutes: 120,
       maxCapacity: 6,
@@ -59,8 +59,8 @@ async function seed() {
     where: { id: 5 },
     update: {},
     create: {
-      name: 'Lettering & Tipografia',
-      description: 'Criação de composições manuais com letras, brush pen, efeitos 3D e dourados.',
+      name: 'Serviço Extra',
+      description: 'Serviço complementar sob demanda.',
       level: 'Iniciante',
       durationMinutes: 90,
       maxCapacity: 8,
@@ -68,7 +68,7 @@ async function seed() {
       active: false,
     },
   });
-  console.log(`✅ ${[c1, c2, c3, c4, c5].length} aulas criadas/atualizadas`);
+  console.log(`✅ ${[c1, c2, c3, c4, c5].length} serviços criados/atualizados`);
   console.log('🌱 Seed finalizado!');
   console.log('');
   console.log('⚠️  Admin agora é criado no serviço AUTH separado:');

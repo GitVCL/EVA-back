@@ -21,10 +21,13 @@ export class SchedulesController {
         }
         return res.json({ ok: true, data });
       }
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
       const result = await SchedulesService.listAvailable({
         from: from as string | undefined,
         to: to as string | undefined,
         classId: classId ? Number(classId) : undefined,
+        providerId,
       });
       return res.json({ ok: true, data: result });
     } catch (err) {
@@ -38,7 +41,9 @@ export class SchedulesController {
       if (env.MOCK_MODE) {
         return res.json({ ok: true, data: mockStore.schedules });
       }
-      const data = await SchedulesService.listAll();
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const data = await SchedulesService.listAll(providerId);
       return res.json({ ok: true, data });
     } catch (err) {
       console.error(err);
@@ -67,7 +72,9 @@ export class SchedulesController {
         mockStore.schedules.push(created);
         return res.status(201).json({ ok: true, data: created });
       }
-      const result = await SchedulesService.create(parsed.data);
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const result = await SchedulesService.create(parsed.data, providerId);
       if (!result.ok) {
         return res.status(result.code).json({ ok: false, error: result.error });
       }
@@ -96,7 +103,9 @@ export class SchedulesController {
         mockStore.schedules[idx] = updated;
         return res.json({ ok: true, data: updated });
       }
-      const result = await SchedulesService.update(id, parsed.data);
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const result = await SchedulesService.update(id, parsed.data, providerId);
       if (!result.ok) {
         return res.status(result.code).json({ ok: false, error: result.error });
       }

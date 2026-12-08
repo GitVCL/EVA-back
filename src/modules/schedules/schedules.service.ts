@@ -25,13 +25,13 @@ export const scheduleUpdateSchema = z.object({
 });
 
 export class SchedulesService {
-  static async listAvailable(options: { from?: string; to?: string; classId?: number } = {}) {
-    const { from, to, classId } = options;
+  static async listAvailable(options: { from?: string; to?: string; classId?: number; providerId?: number } = {}) {
+    const { from, to, classId, providerId } = options;
     const today = startOfDay(new Date());
 
     const where: any = {
       active: true,
-      class: { active: true },
+      class: { active: true, ...(providerId !== undefined ? { providerId } : {}) },
       date: { gte: today },
     };
     if (from) where.date.gte = parseISO(from);
@@ -57,8 +57,9 @@ export class SchedulesService {
       .filter((s) => s.available);
   }
 
-  static async listAll() {
+  static async listAll(providerId?: number) {
     return prisma.schedule.findMany({
+      where: providerId !== undefined ? { class: { providerId } } : undefined,
       include: {
         class: { select: { id: true, name: true, durationMinutes: true } },
         _count: { select: { appointments: true } },
@@ -67,7 +68,7 @@ export class SchedulesService {
     });
   }
 
-  static async create(dataInput: z.infer<typeof scheduleCreateSchema>) {
+  static async create(dataInput: z.infer<typeof scheduleCreateSchema>, providerId?: number) {
     const dt = parseISO(dataInput.date);
     const now = toZonedTime(new Date(), TZ);
 
@@ -80,7 +81,10 @@ export class SchedulesService {
     }
 
     const cls = await prisma.class.findUnique({ where: { id: dataInput.classId } });
-    if (!cls) return { ok: false as const, error: 'Aula nao existe', code: 404 };
+    if (!cls) return { ok: false as const, error: 'Serviço nao existe', code: 404 };
+    if (providerId !== undefined && cls.providerId !== providerId) {
+      return { ok: false as const, error: 'Serviço nao pertence a voce', code: 403 };
+    }
 
     try {
       const data = { ...dataInput, date: dt };
@@ -88,15 +92,21 @@ export class SchedulesService {
       return { ok: true as const, data: created };
     } catch (err: any) {
       if (err?.code === 'P2002') {
-        return { ok: false as const, error: 'Horario duplicado para esta aula e data', code: 409 };
+        return { ok: false as const, error: 'Horario duplicado para este serviço e data', code: 409 };
       }
       throw err;
     }
   }
 
-  static async update(id: number, dataInput: z.infer<typeof scheduleUpdateSchema>) {
-    const has = await prisma.schedule.findUnique({ where: { id } });
+  static async update(id: number, dataInput: z.infer<typeof scheduleUpdateSchema>, providerId?: number) {
+    const has = await prisma.schedule.findUnique({
+      where: { id },
+      include: { class: { select: { providerId: true } } },
+    });
     if (!has) return { ok: false as const, error: 'Horario nao existe', code: 404 };
+    if (providerId !== undefined && has.class.providerId !== providerId) {
+      return { ok: false as const, error: 'Horario nao pertence a voce', code: 403 };
+    }
 
     const data: any = { ...dataInput };
     if (dataInput.date) data.date = parseISO(dataInput.date);

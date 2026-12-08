@@ -19,7 +19,7 @@ export class AppointmentsController {
           return res.status(409).json({ ok: false, error: 'Turma lotada' });
         }
         const studentPhone: string = raw.phone ?? raw.student?.phone ?? '';
-        const studentName: string = raw.studentName ?? raw.student?.name ?? 'Aluno';
+        const studentName: string = raw.studentName ?? raw.student?.name ?? 'Cliente';
         const studentEmail: string | null = raw.email ?? raw.student?.email ?? null;
         const duplicate = mockStore.appointments.find(
           (a) =>
@@ -40,7 +40,7 @@ export class AppointmentsController {
           scheduleId: schedule.id,
           studentId: student.id,
           classId: schedule.classId,
-          status: 'confirmed',
+          status: 'pending',
           notes: raw.notes ?? null,
           createdAt: new Date(),
         };
@@ -95,10 +95,13 @@ export class AppointmentsController {
         }));
         return res.json({ ok: true, data: joined });
       }
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
       const data = await AppointmentsService.list({
         status: status as string | undefined,
         from: from as string | undefined,
         to: to as string | undefined,
+        providerId,
       });
       return res.json({ ok: true, data });
     } catch (err) {
@@ -128,7 +131,9 @@ export class AppointmentsController {
         }
         return res.json({ ok: true, data: mockStore.appointments[idx] });
       }
-      const result = await AppointmentsService.updateStatus(id, parsed.data.status);
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const result = await AppointmentsService.updateStatus(id, parsed.data.status, providerId);
       if (!result.ok) {
         return res.status(result.code).json({ ok: false, error: result.error });
       }

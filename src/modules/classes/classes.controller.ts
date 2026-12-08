@@ -16,11 +16,13 @@ export class ClassesController {
       }
       const user = (req as any).user;
       const isAdmin = user?.role === 'admin' || user?.role === 'super';
-      const classes = await ClassesService.list({ onlyActive: !isAdmin });
+      const isProvider = user?.role === 'user';
+      const providerId = isProvider ? user.sub : undefined;
+      const classes = await ClassesService.list({ onlyActive: !(isAdmin || isProvider), providerId });
       return res.json({ ok: true, data: classes });
     } catch (err) {
       console.error(err);
-      return res.status(500).json({ ok: false, error: 'Erro ao listar aulas' });
+      return res.status(500).json({ ok: false, error: 'Erro ao listar serviços' });
     }
   }
 
@@ -47,11 +49,13 @@ export class ClassesController {
         mockStore.classes.push(created);
         return res.status(201).json({ ok: true, data: created });
       }
-      const created = await ClassesService.create(parsed.data);
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const created = await ClassesService.create(parsed.data, providerId);
       return res.status(201).json({ ok: true, data: created });
     } catch (err) {
       console.error(err);
-      return res.status(500).json({ ok: false, error: 'Erro ao criar aula' });
+      return res.status(500).json({ ok: false, error: 'Erro ao criar serviço' });
     }
   }
 
@@ -67,18 +71,48 @@ export class ClassesController {
       }
       if (env.MOCK_MODE) {
         const idx = mockStore.classes.findIndex((c) => c.id === id);
-        if (idx === -1) return res.status(404).json({ ok: false, error: 'Aula nao encontrada' });
+        if (idx === -1) return res.status(404).json({ ok: false, error: 'Serviço nao encontrado' });
         const patched: any = { ...parsed.data };
         if (patched.description === null || patched.description === undefined) patched.description = mockStore.classes[idx].description;
         const updated = { ...mockStore.classes[idx], ...patched, updatedAt: new Date() };
         mockStore.classes[idx] = updated;
         return res.json({ ok: true, data: updated });
       }
-      const updated = await ClassesService.update(id, parsed.data);
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const updated = await ClassesService.update(id, parsed.data, providerId);
+      if (!updated) return res.status(404).json({ ok: false, error: 'Serviço nao encontrado' });
       return res.json({ ok: true, data: updated });
     } catch (err) {
       console.error(err);
-      return res.status(500).json({ ok: false, error: 'Erro ao atualizar aula' });
+      return res.status(500).json({ ok: false, error: 'Erro ao atualizar serviço' });
+    }
+  }
+
+  static async remove(req: Request, res: Response) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isFinite(id)) {
+        return res.status(400).json({ ok: false, error: 'ID invalido' });
+      }
+      if (env.MOCK_MODE) {
+        const idx = mockStore.classes.findIndex((c) => c.id === id);
+        if (idx === -1) return res.status(404).json({ ok: false, error: 'Serviço nao encontrado' });
+        const linked = mockStore.appointments.some((a) => a.classId === id);
+        if (linked) {
+          return res.status(409).json({ ok: false, error: 'Nao e possivel excluir: ha agendamentos vinculados a este serviço' });
+        }
+        mockStore.classes.splice(idx, 1);
+        return res.json({ ok: true, data: { id } });
+      }
+      const user = (req as any).user;
+      const providerId = user?.role === 'user' ? user.sub : undefined;
+      const result = await ClassesService.delete(id, providerId);
+      if (!result.ok) return res.status(result.code).json({ ok: false, error: result.error });
+      return res.json({ ok: true, data: result.data });
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({ ok: false, error: 'Erro ao excluir serviço' });
     }
   }
 }

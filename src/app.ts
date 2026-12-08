@@ -6,6 +6,7 @@ import { classesRouter } from './modules/classes/classes.routes';
 import { schedulesRouter } from './modules/schedules/schedules.routes';
 import { studentsRouter } from './modules/students/students.routes';
 import { appointmentsRouter } from './modules/appointments/appointments.routes';
+import { publicRouter } from './modules/public/public.routes';
 
 export const app = express();
 
@@ -25,6 +26,7 @@ app.use('/api/classes', classesRouter);
 app.use('/api/schedules', schedulesRouter);
 app.use('/api/students', studentsRouter);
 app.use('/api/appointments', appointmentsRouter);
+app.use('/api/public', publicRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ ok: false, error: 'Rota nao encontrada' });

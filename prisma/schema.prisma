@@ -13,6 +13,11 @@ model User {
   email        String    @unique @db.VarChar(150)
   passwordHash String    @db.VarChar(255)
   role         String    @default("admin") @db.VarChar(20)
+  active       Boolean   @default(true)
+  slug         String?   @unique @db.VarChar(60)
+  pixKey       String?   @db.VarChar(200)
+  pixHolder    String?   @db.VarChar(120)
+  pixQrImageUrl String?  @db.Text
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -21,6 +26,7 @@ model User {
 
 model Class {
   id              Int        @id @default(autoincrement())
+  providerId      Int?
   name            String     @db.VarChar(100)
   description     String?    @db.Text
   level           String     @default("Iniciante") @db.VarChar(30)
@@ -33,6 +39,7 @@ model Class {
 
   schedules       Schedule[]
 
+  @@index([providerId])
   @@map("classes")
 }
 

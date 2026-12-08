@@ -49,3 +49,26 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   }
   next();
 }
+
+/** Autentica quando ha token, mas nao bloqueia visitantes anonimos. */
+export function optionalAuth(req: Request, _res: Response, next: NextFunction) {
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer ')) {
+    const decoded = verifyJwt(header.slice(7));
+    if (decoded) (req as any).user = decoded;
+  }
+  next();
+}
+
+export function requireRoles(...roles: string[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const user = (req as any).user as JwtPayload | undefined;
+    if (!user) {
+      return res.status(401).json({ ok: false, error: 'Nao autorizado' });
+    }
+    if (!roles.includes(user.role)) {
+      return res.status(403).json({ ok: false, error: 'Permissao negada' });
+    }
+    next();
+  };
+}

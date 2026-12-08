@@ -13,7 +13,7 @@ export class StudentsController {
       return res.json({ ok: true, data });
     } catch (err) {
       console.error(err);
-      return res.status(500).json({ ok: false, error: 'Erro ao listar alunos' });
+      return res.status(500).json({ ok: false, error: 'Erro ao listar clientes' });
     }
   }
 
@@ -24,15 +24,15 @@ export class StudentsController {
       if (env.MOCK_MODE) {
         const clean = phone.replace(/\D/g, '');
         const student = mockStore.students.find((s) => s.phone.replace(/\D/g, '') === clean);
-        if (!student) return res.status(404).json({ ok: false, error: 'Aluno nao encontrado' });
+        if (!student) return res.status(404).json({ ok: false, error: 'Cliente nao encontrado' });
         return res.json({ ok: true, data: student });
       }
       const student = await StudentsService.findByPhone(phone);
-      if (!student) return res.status(404).json({ ok: false, error: 'Aluno nao encontrado' });
+      if (!student) return res.status(404).json({ ok: false, error: 'Cliente nao encontrado' });
       return res.json({ ok: true, data: student });
     } catch (err) {
       console.error(err);
-      return res.status(500).json({ ok: false, error: 'Erro ao buscar aluno' });
+      return res.status(500).json({ ok: false, error: 'Erro ao buscar cliente' });
     }
   }
 }
